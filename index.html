@@ -273,9 +273,7 @@
        // Zeigt auch während der EE-Eingabe kein "e+", sondern ein Leerzeichen
       const formattedInput = str.replace('e+', ' ').replace('e-', ' -');
       displayEl.textContent = formattedInput.slice(0, 12);
-    }
 
-      displayEl.textContent = str.slice(0, 12);
     } else if (num !== 0 && (Math.abs(num) >= 1e8 || Math.abs(num) < 1e-7)) {
       // Wissenschaftliche Darstellung wie beim echten TI-30 (8 Stellen + Exponent, z.B. "3.8881889 23")
       const expParts = num.toExponential(7).split('e');
