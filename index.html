@@ -208,7 +208,7 @@
     <div class="key-wrap"><div class="inv-label">tan⁻¹</div><button class="btn-dark" onclick="fnTrig('tan')">tan</button></div>
     <div class="key-wrap"><div class="inv-label"></div><button class="btn-dark" onclick="cycleDrg()">DRG</button></div>
 
-    <div class="key-wrap"><div class="inv-label"></div><button class="btn-dark" onclick="fnSci('inv')">1/x</button></div>
+    <div class="key-wrap"><div class="inv-label">x!</div><button class="btn-dark" onclick="fnSci('inv')">1/x</button></div>
     <div class="key-wrap"><div class="inv-label"></div><button class="btn-dark" onclick="fnSci('sq')">x²</button></div>
     <div class="key-wrap"><div class="inv-label"></div><button class="btn-dark" onclick="fnSci('sqrt')">√x</button></div>
     <div class="key-wrap"><div class="inv-label"></div><button class="btn-dark" onclick="inputChar('(')">(</button></div>
@@ -394,7 +394,23 @@
     switch (type) {
       case 'ln':   res = invMode ? Math.exp(x) : Math.log(x); break;
       case 'log':  res = invMode ? Math.pow(10, x) : Math.log10(x); break;
-      case 'inv':  res = 1 / x; break;
+      
+      
+      case 'inv':
+  if (invMode) {
+    if (!Number.isInteger(x) || x < 0 || x > 170) {
+      res = NaN;
+    } else {
+      res = 1;
+      for (let i = 2; i <= x; i++) res *= i;
+    }
+  } else {
+    res = 1 / x;
+  }
+  break;
+
+      
+      
       case 'sq':   res = x * x; break;
       case 'sqrt': res = Math.sqrt(x); break;
     }
