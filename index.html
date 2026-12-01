@@ -264,14 +264,35 @@
       newNumber = true;
       return;
     }
+
+    const num = Number(val);
     let str = String(val);
-    if (str.length > 11 && !str.includes('e')) {
-      str = Number(val).toPrecision(8);
+
+    // Während der direkten Ziffern-/EE-Eingabe nichts abschneiden, sondern auf 12 Zeichen begrenzen
+    if (!newNumber) {
+       // Zeigt auch während der EE-Eingabe kein "e+", sondern ein Leerzeichen
+      const formattedInput = str.replace('e+', ' ').replace('e-', ' -');
+      displayEl.textContent = formattedInput.slice(0, 12);
     }
-    displayEl.textContent = str;
+
+      displayEl.textContent = str.slice(0, 12);
+    } else if (num !== 0 && (Math.abs(num) >= 1e8 || Math.abs(num) < 1e-7)) {
+      // Wissenschaftliche Darstellung wie beim echten TI-30 (8 Stellen + Exponent, z.B. "3.8881889 23")
+      const expParts = num.toExponential(7).split('e');
+      const mantissa = parseFloat(expParts[0]); // entfernt unnötige Nullen am Ende
+      const exp = expParts[1].replace('+', ''); // "+" weglassen, "-" behalten
+      str = `${mantissa} ${exp}`;
+      displayEl.textContent = str;
+    } else {
+      // Normale Zahlen auf maximal 8–10 Stellen runden, damit nichts überläuft
+      str = String(parseFloat(num.toPrecision(8)));
+      displayEl.textContent = str;
+    }
+
     indMem.classList.toggle('active', memory !== 0);
     indPar.classList.toggle('active', (expr.match(/\(/g) || []).length > (expr.match(/\)/g) || []).length);
   }
+
 
   function resetInv() {
     invMode = false;
