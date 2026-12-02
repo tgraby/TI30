@@ -257,7 +257,7 @@
   const btnInv = document.getElementById('btnInv');
 
   function updateDisplay(val = current) {
-    if (val === 'Error' || isNaN(val) || !isFinite(val)) {
+    if (val === 'Error') {
       displayEl.textContent = 'Error';
       current = '0';
       expr = '';
@@ -265,24 +265,40 @@
       return;
     }
 
-    const num = Number(val);
     let str = String(val);
 
-    // Während der direkten Ziffern-/EE-Eingabe nichts abschneiden, sondern auf 12 Zeichen begrenzen
+    // Während der direkten Ziffern-/EE-Eingabe unvollständige Eingaben wie "1.5e+" erlauben
     if (!newNumber) {
-       // Zeigt auch während der EE-Eingabe kein "e+", sondern ein Leerzeichen
-      const formattedInput = str.replace('e+', ' ').replace('e-', ' -');
-      displayEl.textContent = formattedInput.slice(0, 12);
+      const formattedInput = str
+  .replace(/e\+$/, ' __')   // Wenn gerade erst EE gedrückt wurde -> "1.5 __"
+  .replace(/e-$/, ' -__')   // Wenn danach +/- gedrückt wurde -> "1.5 -__"
+  .replace('e+', ' ')       // Sobald Ziffern folgen -> "1.5 6"
+  .replace('e-', ' -');     // Mit Minus-Exponent -> "1.5 -6"
 
-    } else if (num !== 0 && (Math.abs(num) >= 1e8 || Math.abs(num) < 1e-7)) {
-      // Wissenschaftliche Darstellung wie beim echten TI-30 (8 Stellen + Exponent, z.B. "3.8881889 23")
+      displayEl.textContent = formattedInput.slice(0, 12);
+      indMem.classList.toggle('active', memory !== 0);
+      indPar.classList.toggle('active', (expr.match(/\(/g) || []).length > (expr.match(/\)/g) || []).length);
+      return;
+    }
+
+    const num = Number(val);
+    if (isNaN(num) || !isFinite(num)) {
+      displayEl.textContent = 'Error';
+      current = '0';
+      expr = '';
+      newNumber = true;
+      return;
+    }
+
+    if (num !== 0 && (Math.abs(num) >= 1e8 || Math.abs(num) < 1e-7)) {
+      // Wissenschaftliche Darstellung wie beim echten TI-30 (8 Stellen + Exponent)
       const expParts = num.toExponential(7).split('e');
-      const mantissa = parseFloat(expParts[0]); // entfernt unnötige Nullen am Ende
-      const exp = expParts[1].replace('+', ''); // "+" weglassen, "-" behalten
+      const mantissa = parseFloat(expParts[0]);
+      const exp = expParts[1].replace('+', '');
       str = `${mantissa} ${exp}`;
       displayEl.textContent = str;
     } else {
-      // Normale Zahlen auf maximal 8–10 Stellen runden, damit nichts überläuft
+      // Normale Zahlen auf maximal 8 Stellen runden
       str = String(parseFloat(num.toPrecision(8)));
       displayEl.textContent = str;
     }
@@ -290,6 +306,7 @@
     indMem.classList.toggle('active', memory !== 0);
     indPar.classList.toggle('active', (expr.match(/\(/g) || []).length > (expr.match(/\)/g) || []).length);
   }
+
 
 
   function resetInv() {
@@ -332,13 +349,15 @@
     updateDisplay();
   }
 
-  function inputEE() {
-    if (!current.includes('e')) {
-      current += 'e+';
-      newNumber = false;
-      updateDisplay();
-    }
+ function inputEE() {
+  if (!current.includes('e')) {
+    if (current === '0' || newNumber) current = '1';
+    current += 'e+';
+    newNumber = false;
+    updateDisplay();
   }
+}
+
 
   function toggleSign() {
     if (current.includes('e+')) {
