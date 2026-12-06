@@ -406,7 +406,7 @@
     }
     const jsOp = op === '^' ? '**' : op;
     if (!expr.endsWith(')')) {
-      expr += current;
+      expr += parseFraction(current);
     }
     expr += jsOp;
     newNumber = true;
@@ -415,7 +415,7 @@
 
   function evaluateExpr() {
     if (!expr.endsWith(')')) {
-      expr += current;
+      expr += parseFraction(current);
     }
     const open = (expr.match(/\(/g) || []).length;
     const close = (expr.match(/\)/g) || []).length;
