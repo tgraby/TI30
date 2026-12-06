@@ -202,7 +202,7 @@
     <div class="key-wrap"><div class="inv-label">ˣ√y</div><button class="btn-dark" onclick="opBinary('^')">yˣ</button></div>
     <div class="key-wrap"><div class="inv-label">OFF</div><button class="btn-clr" onclick="clearAll()">ON/C</button></div>
 
-    <div class="key-wrap"><div class="inv-label"></div><button class="btn-dark" onclick="fnConst('pi')">π</button></div>
+    <div class="key-wrap"><div class="inv-label">a b/c</div><button class="btn-dark" onclick="fnConst('pi')">π</button></div>
     <div class="key-wrap"><div class="inv-label">sin⁻¹</div><button class="btn-dark" onclick="fnTrig('sin')">sin</button></div>
     <div class="key-wrap"><div class="inv-label">cos⁻¹</div><button class="btn-dark" onclick="fnTrig('cos')">cos</button></div>
     <div class="key-wrap"><div class="inv-label">tan⁻¹</div><button class="btn-dark" onclick="fnTrig('tan')">tan</button></div>
@@ -269,6 +269,9 @@
 
     // Während der direkten Ziffern-/EE-Eingabe unvollständige Eingaben wie "1.5e+" erlauben
     if (!newNumber) {
+      if (str.includes('⌟')) {
+        displayEl.textContent = str.slice(0, 12);
+      } else {
       const formattedInput = str
   .replace(/e\+$/, ' __')   // Wenn gerade erst EE gedrückt wurde -> "1.5 __"
   .replace(/e-$/, ' -__')   // Wenn danach +/- gedrückt wurde -> "1.5 -__"
@@ -276,8 +279,13 @@
   .replace('e-', ' -');     // Mit Minus-Exponent -> "1.5 -6"
 
       displayEl.textContent = formattedInput.slice(0, 12);
+      }
       indMem.classList.toggle('active', memory !== 0);
       indPar.classList.toggle('active', (expr.match(/\(/g) || []).length > (expr.match(/\)/g) || []).length);
+      return;
+    }
+    if (str.includes('⌟')) {
+      displayEl.textContent = str.slice(0, 12);
       return;
     }
 
@@ -479,14 +487,81 @@
     newNumber = true;
     updateDisplay(res);
   }
+// Wandelt "1⌟2⌟3" oder "3⌟4" in einen Rechenausdruck um
+function parseFraction(s) {
+  if (!String(s).includes('⌟')) return s;
+  const parts = String(s).split('⌟').map(Number);
+  if (parts.some(isNaN)) return 'NaN';
+  const sign = parts[0] < 0 ? -1 : 1;
+  if (parts.length === 2) {
+    if (parts[1] === 0) return 'NaN';
+    return `(${parts[0]}/${parts[1]})`;
+  }
+  if (parts.length === 3) {
+    if (parts[2] === 0) return 'NaN';
+    return `(${sign * (Math.abs(parts[0]) * parts[2] + parts[1])}/${parts[2]})`;
+  }
+  return 'NaN';
+}
 
-  function fnConst(c) {
-    if (c === 'pi') {
+// Wandelt eine Dezimalzahl in einen gekürzten Bruch um (wenn im LCD darstellbar)
+function toFractionString(num) {
+  if (!isFinite(num) || Number.isInteger(num)) return null;
+  const sign = num < 0 ? '-' : '';
+  const absVal = Math.abs(num);
+  const whole = Math.floor(absVal);
+  const frac = absVal - whole;
+  if (frac < 1e-9) return String(Math.round(num));
+
+  // Kettenbruch-Näherung für exakte Brüche (z.B. 0.33333333 -> 1/3)
+  let h1 = 1, h2 = 0, k1 = 0, k2 = 1;
+  let b = frac;
+  do {
+    let a = Math.floor(b);
+    let aux = h1; h1 = a * h1 + h2; h2 = aux;
+    aux = k1; k1 = a * k1 + k2; k2 = aux;
+    b = 1 / (b - a);
+  } while (Math.abs(frac - h1 / k1) > 1e-7 && k1 <= 9999);
+
+  if (Math.abs(frac - h1 / k1) > 1e-6 || k1 > 9999) return null;
+  const res = whole > 0 ? `${sign}${whole}⌟${h1}⌟${k1}` : `${sign}${h1}⌟${k1}`;
+  return res.length <= 12 ? res : null;
+}
+
+function fnConst(c) {
+  if (c === 'pi') {
+    if (!invMode) {
       current = String(Math.PI);
       newNumber = true;
       updateDisplay();
+      return;
+    }
+
+    // INV + pi -> Bruch-Taste (a b/c)
+    resetInv();
+    if (!newNumber) {
+      // Während einer Zahleneingabe: Bruchstrich "⌟" anhängen (max. 2 Stück)
+      const count = (current.match(/⌟/g) || []).length;
+      if (count < 2 && !current.endsWith('⌟') && !current.includes('.')) {
+        current += '⌟';
+        updateDisplay();
+      }
+    } else {
+      // Auf einem Ergebnis: Zwischen Bruch und Dezimalzahl umschalten
+      if (String(current).includes('⌟')) {
+        const val = Function(`"use strict"; return (${parseFraction(current)})`)();
+        current = String(Math.round(val * 1e10) / 1e10);
+        updateDisplay(current);
+      } else {
+        const fracStr = toFractionString(Number(current));
+        if (fracStr) {
+          current = fracStr;
+          updateDisplay(fracStr);
+        }
+      }
     }
   }
+}
 
   function memAction(act) {
     const x = parseFloat(current);
