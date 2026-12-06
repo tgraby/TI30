@@ -682,6 +682,66 @@ function fnFrac() {
     });
   }
   updateVersionTooltip(); 
+  // Tastatur-Unterstützung für Laptop/PC
+  document.addEventListener('keydown', (e) => {
+    const key = e.key;
+
+    // Ziffern 0-9 (obere Reihe und Ziffernblock)
+    if (key >= '0' && key <= '9') {
+      e.preventDefault();
+      inputDigit(key);
+      return;
+    }
+
+    // Dezimalpunkt oder deutsches Komma
+    if (key === '.' || key === ',') {
+      e.preventDefault();
+      inputDot();
+      return;
+    }
+
+    // Grundrechenarten & Potenz
+    if (key === '+' || key === '-' || key === '*' || key === '/' || key === '^') {
+      e.preventDefault();
+      opBinary(key);
+      return;
+    }
+
+    // Klammern
+    if (key === '(' || key === ')') {
+      e.preventDefault();
+      inputChar(key);
+      return;
+    }
+
+    // Ergebnis berechnen (Enter oder =)
+    if (key === 'Enter' || key === '=') {
+      e.preventDefault();
+      evaluateExpr();
+      return;
+    }
+
+    // Letzte Ziffer löschen (Rücktaste / Backspace)
+    if (key === 'Backspace') {
+      e.preventDefault();
+      backspace();
+      return;
+    }
+
+    // Komplett löschen (Escape oder Entf / Delete)
+    if (key === 'Escape' || key === 'Delete') {
+      e.preventDefault();
+      clearAll();
+      return;
+    }
+
+    // Praktisches Extra: Taste "b" löst die Bruchtaste (b/c) aus
+    if (key.toLowerCase() === 'b') {
+      e.preventDefault();
+      fnFrac();
+      return;
+    }
+  });
 
 </script>
 </body>
