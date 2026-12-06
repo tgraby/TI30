@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ti30-v7';
+const CACHE_NAME = 'ti30-v8';
 const ASSETS = [
   './',
   './index.html',
@@ -26,5 +26,10 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.match(event.request).then((cached) => cached || fetch(event.request))
   );
+});
+self.addEventListener('message', (event) => {
+  if (event.data === 'GET_VERSION') {
+    event.source.postMessage({ type: 'VERSION', version: CACHE_NAME });
+  }
 });
 
