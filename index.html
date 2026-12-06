@@ -587,7 +587,33 @@ function fnConst(c) {
     updateDisplay();
   }
   if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js');
+    const titleEl = document.getElementById('modelTitle');
+
+    // 1. Zuerst den Empfänger einrichten, bevor wir fragen
+    navigator.serviceWorker.addEventListener('message', (event) => {
+      if (event.data && event.data.type === 'VERSION') {
+        titleEl.title = `SW-Version: ${event.data.version}`;
+        titleEl.onclick = () => alert(`Installierte Version: ${event.data.version}`);
+      }
+    });
+
+    // 2. Hilfsfunktion zum Anfragen der Version
+    const askVersion = (worker) => {
+      if (worker) worker.postMessage('GET_VERSION');
+    };
+
+    // 3. Service Worker registrieren und abfragen, sobald er bereit ist
+    navigator.serviceWorker.register('./sw.js').then(() => {
+      navigator.serviceWorker.ready.then((reg) => {
+        askVersion(navigator.serviceWorker.controller || reg.active);
+      });
+    });
+
+    // 4. Auch nachfragen, falls ein neuer Service Worker im Hintergrund übernimmt
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      askVersion(navigator.serviceWorker.controller);
+    });
+  }
   }
 
 </script>
