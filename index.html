@@ -586,20 +586,25 @@ function fnConst(c) {
     resetInv();
     updateDisplay();
   }
-  if ('serviceWorker' in navigator) {
+   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js');
   }
 
-  // Liest den Cache-Namen (z.B. "ti30-v6") direkt aus dem Browser-Speicher aus
-  if ('caches' in window) {
+  function updateVersionTooltip() {
+    if (!('caches' in window)) return;
     caches.keys().then((keys) => {
-      const titleEl = document.getElementById('modelTitle');
-      const version = keys.length > 0 ? keys[keys.length - 1] : 'Kein Cache';
-      titleEl.title = `SW-Version: ${version}`;
-      titleEl.onclick = () => alert(`Installierte Version: ${version}`);
+      const tiKeys = keys.filter((k) => k.startsWith('ti30'));
+      if (tiKeys.length > 0) {
+        const version = tiKeys[tiKeys.length - 1];
+        const titleEl = document.getElementById('modelTitle');
+        titleEl.title = `SW-Version: ${version}`;
+        titleEl.onclick = () => alert(`Installierte Version: ${version}`);
+      } else {
+        setTimeout(updateVersionTooltip, 500);
+      }
     });
   }
-  }
+  updateVersionTooltip(); 
 
 </script>
 </body>
