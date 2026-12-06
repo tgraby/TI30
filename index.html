@@ -249,6 +249,7 @@
   let invMode = false;
   let drgMode = 'DEG';
   let memory = 0;
+  let usedFraction = false;
 
   const displayEl = document.getElementById('display');
   const indInv = document.getElementById('ind-inv');
@@ -421,6 +422,7 @@
   }
 
   function evaluateExpr() {
+    if (String(current).includes('⌟')) usedFraction = true;
     if (!expr.endsWith(')')) {
       expr += parseFraction(current);
     }
@@ -431,12 +433,29 @@
     try {
       const res = Function(`"use strict"; return (${expr})`)();
       const clean = Math.round(res * 1e10) / 1e10;
+
+      // Wenn in der Rechnung ein Bruch vorkam, Ergebnis wieder als unechten Bruch ausgeben (falls darstellbar)
+      if (usedFraction) {
+        const fracRes = toImproperFraction(clean);
+        if (fracRes) {
+          current = fracRes;
+          expr = '';
+          newNumber = true;
+          usedFraction = false;
+          resetInv();
+          updateDisplay(fracRes);
+          return;
+        }
+      }
+
       current = String(clean);
       expr = '';
       newNumber = true;
+      usedFraction = false;
       resetInv();
       updateDisplay(clean);
     } catch {
+      usedFraction = false;
       updateDisplay('Error');
     }
   }
@@ -607,6 +626,7 @@ function fnFrac() {
   if (!newNumber) {
     if (!current.includes('⌟') && !current.includes('.') && !current.includes('e')) {
       current += '⌟';
+      usedFraction = true;
       updateDisplay();
     }
     return;
@@ -639,6 +659,7 @@ function fnFrac() {
     current = '0';
     expr = '';
     newNumber = true;
+    usedFraction = false;
     resetInv();
     updateDisplay();
   }
