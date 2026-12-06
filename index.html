@@ -232,7 +232,7 @@
     <div class="key-wrap"><div class="inv-label"></div><button class="btn-num" onclick="inputDigit('3')">3</button></div>
     <div class="key-wrap"><div class="inv-label"></div><button class="btn-op" onclick="opBinary('-')">−</button></div>
 
-    <div class="key-wrap"><div class="inv-label"></div><button class="btn-dark" onclick="inputEE()">EE</button></div>
+    <div class="key-wrap"><div class="inv-label"></div><button class="btn-dark" onclick="inputEE()">EE / π</button></div>
     <div class="key-wrap"><div class="inv-label"></div><button class="btn-num" onclick="inputDigit('0')">0</button></div>
     <div class="key-wrap"><div class="inv-label"></div><button class="btn-num" onclick="inputDot()">.</button></div>
     <div class="key-wrap"><div class="inv-label"></div><button class="btn-num" onclick="toggleSign()">+/−</button></div>
@@ -357,15 +357,22 @@
     updateDisplay();
   }
 
- function inputEE() {
-  if (!current.includes('e')) {
-    if (current === '0' || newNumber) current = '1';
-    current += 'e+';
-    newNumber = false;
-    updateDisplay();
-  }
-}
+  function inputEE() {
+    // 1. Wenn noch keine Zahl eingetippt wird (Start, nach Operator oder nach "="): Pi einfügen!
+    if (newNumber) {
+      current = String(Math.PI);
+      newNumber = true;
+      updateDisplay();
+      return;
+    }
 
+    // 2. Wenn bereits eine Zahl getippt wird: EE (Zehnerpotenz) anhängen!
+    if (!current.includes('e') && !current.includes('⌟')) {
+      current += 'e+';
+      newNumber = false;
+      updateDisplay();
+    }
+  }
 
   function toggleSign() {
     if (current.includes('e+')) {
