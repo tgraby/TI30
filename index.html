@@ -682,12 +682,43 @@ function fnFrac() {
     });
   }
   updateVersionTooltip(); 
+
+    function copyDisplay() {
+    let textToCopy = displayEl.textContent.trim();
+    // Nicht kopieren, falls gerade schon "COPIED" oder "Error" angezeigt wird
+    if (textToCopy === 'COPIED' || textToCopy === 'Error') return;
+
+    // Wissenschaftliche Darstellung ("3.8881889 23") für Excel/Calc in "3.8881889e23" umwandeln
+    if (!textToCopy.includes('⌟') && !textToCopy.includes('_')) {
+      textToCopy = textToCopy.replace(/\s+/, 'e');
+    }
+
+    navigator.clipboard.writeText(textToCopy).then(() => {
+      const originalText = displayEl.textContent;
+      displayEl.textContent = 'COPIED';
+      setTimeout(() => {
+        displayEl.textContent = originalText;
+      }, 400);
+    });
+  }
+
+  // Antippen auf das LCD-Display (ideal fürs Smartphone)
+  displayEl.style.cursor = 'pointer';
+  displayEl.title = 'Tippen zum Kopieren';
+  displayEl.onclick = copyDisplay;
+
   // Tastatur-Unterstützung für Laptop/PC
   // Vollständige Tastatur-Unterstützung für Laptop/PC
   document.addEventListener('keydown', (e) => {
     // Browser-Shortcuts wie Strg+R, Strg+S, Strg+C nicht blockieren
-    // Strg+C (oder Cmd+C auf Mac): Aktuelle LCD-Anzeige in die Zwischenablage kopieren
+        // Strg+C (oder Cmd+C auf Mac)
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
+      e.preventDefault();
+      copyDisplay();
+      return;
+    }
+
+/*     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
       e.preventDefault();
       let textToCopy = displayEl.textContent.trim();
 
@@ -705,7 +736,7 @@ function fnFrac() {
       });
       return;
     }
-
+ */
     // Alle anderen Browser-Shortcuts wie Strg+R, Strg+S nicht blockieren
     if (e.ctrlKey || e.metaKey || e.altKey) return;
 

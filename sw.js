@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ti30-v18';
+const CACHE_NAME = 'ti30-v19';
 const ASSETS = [
   './',
   './index.html',
