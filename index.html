@@ -683,10 +683,15 @@ function fnFrac() {
   }
   updateVersionTooltip(); 
   // Tastatur-Unterstützung für Laptop/PC
+  // Vollständige Tastatur-Unterstützung für Laptop/PC
   document.addEventListener('keydown', (e) => {
-    const key = e.key;
+    // Browser-Shortcuts wie Strg+R, Strg+S, Strg+C nicht blockieren
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
 
-    // Ziffern 0-9 (obere Reihe und Ziffernblock)
+    const key = e.key;
+    const low = key.toLowerCase();
+
+    // Ziffern 0-9
     if (key >= '0' && key <= '9') {
       e.preventDefault();
       inputDigit(key);
@@ -721,25 +726,45 @@ function fnFrac() {
       return;
     }
 
-    // Letzte Ziffer löschen (Rücktaste / Backspace)
+    // Löschtasten
     if (key === 'Backspace') {
       e.preventDefault();
       backspace();
       return;
     }
-
-    // Komplett löschen (Escape oder Entf / Delete)
     if (key === 'Escape' || key === 'Delete') {
       e.preventDefault();
       clearAll();
       return;
     }
 
-    // Praktisches Extra: Taste "b" löst die Bruchtaste (b/c) aus
-    if (key.toLowerCase() === 'b') {
+    // Fakultät (!) direkt auslösen
+    if (key === '!') {
       e.preventDefault();
-      fnFrac();
+      invMode = true;
+      fnSci('inv');
       return;
+    }
+
+    // Buchstaben-Shortcuts für alle wissenschaftlichen & Speicher-Funktionen
+    switch (low) {
+      case 'b': e.preventDefault(); fnFrac(); break;
+      case 'p':
+      case 'e': e.preventDefault(); inputEE(); break;
+      case 'i': e.preventDefault(); toggleInv(); break;
+      case 'q': e.preventDefault(); fnSci('sq'); break;
+      case 'w': e.preventDefault(); fnSci('sqrt'); break;
+      case 's': e.preventDefault(); fnTrig('sin'); break;
+      case 'c': e.preventDefault(); fnTrig('cos'); break;
+      case 't': e.preventDefault(); fnTrig('tan'); break;
+      case 'd': e.preventDefault(); cycleDrg(); break;
+      case 'l': e.preventDefault(); fnSci('ln'); break;
+      case 'z': e.preventDefault(); fnSci('log'); break;
+      case 'r': e.preventDefault(); fnSci('inv'); break;
+      case 'v': e.preventDefault(); toggleSign(); break;
+      case 'm': e.preventDefault(); memAction('STO'); break;
+      case 'n': e.preventDefault(); memAction('RCL'); break;
+      case 'o': e.preventDefault(); memAction('SUM'); break;
     }
   });
 
