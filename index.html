@@ -686,7 +686,24 @@ function fnFrac() {
   // Vollständige Tastatur-Unterstützung für Laptop/PC
   document.addEventListener('keydown', (e) => {
     // Browser-Shortcuts wie Strg+R, Strg+S, Strg+C nicht blockieren
+        // Strg+C (oder Cmd+C auf Mac): Aktuelle LCD-Anzeige in die Zwischenablage kopieren
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
+      e.preventDefault();
+      const textToCopy = displayEl.textContent.trim();
+      navigator.clipboard.writeText(textToCopy).then(() => {
+        // Kurzes visuelles Feedback im LCD ("COPIED" für 0,4 Sekunden)
+        const originalText = displayEl.textContent;
+        displayEl.textContent = 'COPIED';
+        setTimeout(() => {
+          displayEl.textContent = originalText;
+        }, 400);
+      });
+      return;
+    }
+
+    // Alle anderen Browser-Shortcuts wie Strg+R, Strg+S nicht blockieren
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+
 
     const key = e.key;
     const low = key.toLowerCase();
