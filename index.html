@@ -686,12 +686,17 @@ function fnFrac() {
   // Vollständige Tastatur-Unterstützung für Laptop/PC
   document.addEventListener('keydown', (e) => {
     // Browser-Shortcuts wie Strg+R, Strg+S, Strg+C nicht blockieren
-        // Strg+C (oder Cmd+C auf Mac): Aktuelle LCD-Anzeige in die Zwischenablage kopieren
+    // Strg+C (oder Cmd+C auf Mac): Aktuelle LCD-Anzeige in die Zwischenablage kopieren
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
       e.preventDefault();
-      const textToCopy = displayEl.textContent.trim();
+      let textToCopy = displayEl.textContent.trim();
+
+      // Wenn eine wissenschaftliche Zahl angezeigt wird (kein Bruch, aber Leerzeichen vor Exponent), Leerzeichen durch "e" ersetzen
+      if (!textToCopy.includes('⌟') && !textToCopy.includes('_')) {
+        textToCopy = textToCopy.replace(/\s+/, 'e');
+      }
+
       navigator.clipboard.writeText(textToCopy).then(() => {
-        // Kurzes visuelles Feedback im LCD ("COPIED" für 0,4 Sekunden)
         const originalText = displayEl.textContent;
         displayEl.textContent = 'COPIED';
         setTimeout(() => {
